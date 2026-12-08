@@ -2,6 +2,51 @@
 
 Utilities that extend NATS KeyValueStore client functionality.
 
+## Per-Key TTL on `Update` and `Put`
+
+Extension methods for `INatsKVStore` that set a per-key TTL (`Nats-TTL`) on `UpdateAsync`, `TryUpdateAsync`, `PutAsync`, and `TryPutAsync` for single-revision (`History = 1`) buckets.
+
+This is useful for distributed lock lease renewals, heartbeats, and expiring cache entries where you need to refresh or replace a key's TTL without deleting and recreating it.
+
+### Requirements
+
+- **NATS Server 2.11+** (per-message TTL support).
+- **`LimitMarkerTTL` enabled** on the bucket (`AllowMsgTTL`).
+- **`History = 1`** on the bucket (the default). Restricting per-key TTL updates and puts to `History = 1` prevents older historical revisions from resurfacing when the latest revision expires.
+
+The bucket status is verified once per `INatsKVStore` instance on the first TTL write and cached for subsequent calls. These extensions also work transparently with `NatsKVCodecStore` wrappers (such as `WithPathKeys()` and `WithBase64Keys()`).
+
+### Example: Distributed Lease Renewal
+
+```csharp
+// dotnet add package nats.net
+// dotnet add package Synadia.Orbit.KeyValueStore.Extensions --prerelease
+using NATS.Client.KeyValueStore;
+using NATS.Net;
+using Synadia.Orbit.KeyValueStore.Extensions;
+
+await using var client = new NatsClient();
+var kv = client.CreateKeyValueStoreContext();
+
+var store = await kv.CreateStoreAsync(new NatsKVConfig("leases")
+{
+    History = 1,
+    LimitMarkerTTL = TimeSpan.FromMinutes(1),
+});
+
+// Acquire a lease with a 10-second TTL
+var revision = await store.CreateAsync("lock.order-42", "worker-1", TimeSpan.FromSeconds(10));
+
+// Renew the lease using CAS update with a fresh 10-second TTL
+revision = await store.UpdateAsync("lock.order-42", "worker-1", revision, TimeSpan.FromSeconds(10));
+
+// Or unconditionally upsert an expiring entry
+await store.PutAsync("session.alice", "active", TimeSpan.FromMinutes(5));
+
+// Use TimeSpan.MaxValue for a key that never expires (Nats-TTL: never)
+revision = await store.UpdateAsync("lock.order-42", "worker-1", revision, TimeSpan.MaxValue);
+```
+
 ## Key Codecs
 
 Key codecs provide transparent key encoding/decoding for KV stores. This is useful when you need to store keys that contain characters not allowed in NATS subjects, or when you prefer a different key format.
