@@ -4,6 +4,8 @@ Utilities that extend NATS KeyValueStore client functionality.
 
 ## Per-Key TTL on `Update` and `Put`
 
+> **Note:** Per-key TTL on `Update` and `Put` is not an officially supported NATS KeyValueStore feature. It operates outside the standard NATS KV design (which only specifies per-key TTL on `Create` and `Purge`), and its API or behavior may change or be removed in the future.
+
 Extension methods for `INatsKVStore` that set a per-key TTL (`Nats-TTL`) on `UpdateAsync`, `TryUpdateAsync`, `PutAsync`, and `TryPutAsync` for single-revision (`History = 1`) buckets.
 
 This is useful for distributed lock lease renewals, heartbeats, and expiring cache entries where you need to refresh or replace a key's TTL without deleting and recreating it.

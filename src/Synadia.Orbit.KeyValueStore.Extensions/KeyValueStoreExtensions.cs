@@ -15,6 +15,11 @@ namespace Synadia.Orbit.KeyValueStore.Extensions;
 /// Provides extension methods for <see cref="INatsKVStore"/>, including per-key TTL support
 /// on <c>Update</c> and <c>Put</c> operations for single-revision (<c>History = 1</c>) buckets.
 /// </summary>
+/// <remarks>
+/// Per-key TTL on <c>Update</c> and <c>Put</c> is not an officially supported NATS KeyValueStore feature.
+/// It operates outside the standard NATS KV design (which only specifies per-key TTL on <c>Create</c> and <c>Purge</c>),
+/// and its API or behavior may change or be removed in the future.
+/// </remarks>
 public static class KeyValueStoreExtensions
 {
     private const string NatsExpectedLastSubjectSequenceHeader = "Nats-Expected-Last-Subject-Sequence";
@@ -49,6 +54,11 @@ public static class KeyValueStoreExtensions
     /// <exception cref="NatsJSApiException">Thrown when the JetStream server responds with an API error.</exception>
     /// <exception cref="NatsJSDuplicateMessageException">Thrown when the server detects a duplicate message.</exception>
     /// <remarks>
+    /// <para>
+    /// This method is not an officially supported NATS KeyValueStore function. It operates outside the standard
+    /// NATS KV design (which only specifies per-key TTL on <c>Create</c> and <c>Purge</c>), and its API or behavior
+    /// may change or be removed in the future.
+    /// </para>
     /// <para>
     /// Per-key TTL updates require NATS Server 2.11 or later, a bucket configured with
     /// <see cref="NatsKVConfig.LimitMarkerTTL"/> enabled, and <see cref="NatsKVConfig.History"/> equal to <c>1</c>.
@@ -102,6 +112,11 @@ public static class KeyValueStoreExtensions
     /// <returns>A <see cref="NatsResult{T}"/> containing the new revision number or the error that occurred.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="store"/> is <c>null</c>.</exception>
     /// <remarks>
+    /// <para>
+    /// This method is not an officially supported NATS KeyValueStore function. It operates outside the standard
+    /// NATS KV design (which only specifies per-key TTL on <c>Create</c> and <c>Purge</c>), and its API or behavior
+    /// may change or be removed in the future.
+    /// </para>
     /// <para>
     /// Use this method to avoid exceptions for expected failures such as revision mismatches or bucket validation errors.
     /// Requires NATS Server 2.11 or later, <see cref="NatsKVConfig.LimitMarkerTTL"/> enabled, and
@@ -157,6 +172,11 @@ public static class KeyValueStoreExtensions
     /// <exception cref="NatsJSDuplicateMessageException">Thrown when the server detects a duplicate message.</exception>
     /// <remarks>
     /// <para>
+    /// This method is not an officially supported NATS KeyValueStore function. It operates outside the standard
+    /// NATS KV design (which only specifies per-key TTL on <c>Create</c> and <c>Purge</c>), and its API or behavior
+    /// may change or be removed in the future.
+    /// </para>
+    /// <para>
     /// Per-key TTL puts require NATS Server 2.11 or later, a bucket configured with
     /// <see cref="NatsKVConfig.LimitMarkerTTL"/> enabled, and <see cref="NatsKVConfig.History"/> equal to <c>1</c>.
     /// </para>
@@ -207,6 +227,11 @@ public static class KeyValueStoreExtensions
     /// <returns>A <see cref="NatsResult{T}"/> containing the new revision number or the error that occurred.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="store"/> is <c>null</c>.</exception>
     /// <remarks>
+    /// <para>
+    /// This method is not an officially supported NATS KeyValueStore function. It operates outside the standard
+    /// NATS KV design (which only specifies per-key TTL on <c>Create</c> and <c>Purge</c>), and its API or behavior
+    /// may change or be removed in the future.
+    /// </para>
     /// <para>
     /// Use this method to avoid exceptions for expected failures such as bucket validation errors.
     /// Requires NATS Server 2.11 or later, <see cref="NatsKVConfig.LimitMarkerTTL"/> enabled, and
