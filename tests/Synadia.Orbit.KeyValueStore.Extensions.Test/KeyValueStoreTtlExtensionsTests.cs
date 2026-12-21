@@ -67,7 +67,7 @@ public class KeyValueStoreTtlExtensionsTests
             },
             CancellationToken.None);
 
-        await watchStarted.Task.WaitAsync(ct);
+        await WaitWithCancellationAsync(watchStarted.Task, ct);
 
         var rev2 = await store.UpdateAsync("lease", "v2", rev1, TimeSpan.FromSeconds(2), cancellationToken: ct);
         Assert.True(rev2 > rev1);
@@ -82,7 +82,7 @@ public class KeyValueStoreTtlExtensionsTests
             cancellationToken: ct);
         Assert.Equal("2s", rawMsg.Headers?["Nats-TTL"].ToString());
 
-        var purgeEntry = await purgeObserved.Task.WaitAsync(ct);
+        var purgeEntry = await WaitWithCancellationAsync(purgeObserved.Task, ct);
         Assert.Equal("lease", purgeEntry.Key);
         Assert.Equal(NatsKVOperation.Purge, purgeEntry.Operation);
         Assert.True(purgeEntry.Revision > rev2);
@@ -593,6 +593,21 @@ public class KeyValueStoreTtlExtensionsTests
 
         var entry2 = await store.GetEntryAsync<string>("k1", cancellationToken: ct);
         Assert.Equal("WORLD", entry2.Value);
+    }
+
+    private static async Task<T> WaitWithCancellationAsync<T>(Task<T> task, CancellationToken cancellationToken)
+    {
+        using var delayCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var delayTask = Task.Delay(Timeout.Infinite, delayCts.Token);
+        var completed = await Task.WhenAny(task, delayTask).ConfigureAwait(false);
+        if (ReferenceEquals(completed, task))
+        {
+            delayCts.Cancel();
+            return await task.ConfigureAwait(false);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        return await task.ConfigureAwait(false);
     }
 
     private sealed class UpperCaseStringSerializer : INatsSerialize<string>
