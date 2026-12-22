@@ -600,14 +600,13 @@ public class KeyValueStoreTtlExtensionsTests
         using var delayCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var delayTask = Task.Delay(Timeout.Infinite, delayCts.Token);
         var completed = await Task.WhenAny(task, delayTask).ConfigureAwait(false);
-        if (ReferenceEquals(completed, task))
+        if (!ReferenceEquals(completed, task))
         {
-            delayCts.Cancel();
-            return await task.ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
         }
 
-        cancellationToken.ThrowIfCancellationRequested();
-        return await task.ConfigureAwait(false);
+        delayCts.Cancel();
+        return (await Task.WhenAll(task).ConfigureAwait(false))[0];
     }
 
     private sealed class UpperCaseStringSerializer : INatsSerialize<string>
