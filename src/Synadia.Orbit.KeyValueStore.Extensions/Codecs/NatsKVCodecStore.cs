@@ -205,6 +205,24 @@ public sealed class NatsKVCodecStore : INatsKVStore
         return DecodeKeysAsync(_store.GetKeysAsync(encodedFilters, opts, cancellationToken), cancellationToken);
     }
 
+    /// <summary>
+    /// Encodes the key through this codec and any nested <see cref="NatsKVCodecStore"/> wrappers,
+    /// returning the innermost underlying <see cref="INatsKVStore"/>.
+    /// </summary>
+    /// <param name="key">The unencoded key.</param>
+    /// <param name="encodedKey">When this method returns, contains the fully encoded key.</param>
+    /// <returns>The innermost underlying <see cref="INatsKVStore"/>.</returns>
+    internal INatsKVStore Unwrap(string key, out string encodedKey)
+    {
+        encodedKey = _keyCodec.EncodeKey(key);
+        if (_store is NatsKVCodecStore inner)
+        {
+            return inner.Unwrap(encodedKey, out encodedKey);
+        }
+
+        return _store;
+    }
+
     private string EncodeFilter(string filter)
     {
         if (_keyCodec is INatsFilterableKeyCodec filterableCodec)
