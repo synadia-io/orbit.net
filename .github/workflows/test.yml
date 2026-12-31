@@ -6,6 +6,9 @@ on:
     branches:
     - main
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: ${{ matrix.os }} - ${{ matrix.branch }}
@@ -13,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        branch: ['v2.11', 'v2.12', 'latest', 'main']
+        branch: ['v2.11', 'v2.12', 'v2.14', 'latest', 'main']
 
     runs-on: ${{ matrix.os }}
 
